@@ -85,6 +85,11 @@ func Test_Config_Validate(t *testing.T) {
 	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
 
 	cfg = newValidCfg()
+	cfg.Override = []Override{{Threshold: 100}}
+	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
+	assert.ErrorContains(t, cfg.Validate(), "override element[0]: path is empty")
+
+	cfg = newValidCfg()
 	cfg.Exclude.Paths = []string{"("}
 	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
 }
@@ -121,6 +126,15 @@ func Test_Config_ValidateCDN(t *testing.T) {
 	cfg.Badge.CDN.BucketName = nonEmptyStr
 	cfg.Badge.CDN.FileName = nonEmptyStr
 	cfg.Badge.CDN.Endpoint = nonEmptyStr
+	assert.NoError(t, cfg.Validate())
+}
+
+func Test_Config_ValidateCDN_OptionalSettingDoesNotEnableBadge(t *testing.T) {
+	t.Parallel()
+
+	cfg := newValidCfg()
+	cfg.Badge.CDN.ForcePathStyle = true
+
 	assert.NoError(t, cfg.Validate())
 }
 

@@ -605,6 +605,16 @@ func Test_Analyze(t *testing.T) {
 		assertPrefix(t, result, prefix, true)
 	})
 
+	t.Run("empty override path is ignored", func(t *testing.T) {
+		t.Parallel()
+
+		cfg := Config{Threshold: Threshold{File: 90, Package: 90}, Override: []Override{{Threshold: 0}}}
+		result := Analyze(cfg, []coverage.Stats{{Name: "pkg/foo.go", Total: 10, Covered: 5}}, nil)
+		assert.False(t, result.Pass())
+		assert.False(t, result.HasFileOverrides)
+		assert.False(t, result.HasPackageOverrides)
+	})
+
 	t.Run("diff stats", func(t *testing.T) {
 		t.Parallel()
 
@@ -614,6 +624,14 @@ func Test_Analyze(t *testing.T) {
 		result := Analyze(cfg, stats, stats)
 		assert.Empty(t, result.Diff)
 		assert.True(t, result.Pass())
+		assert.Equal(t, 0.0, result.DiffPercentage) //nolint:testifylint //relax
+	})
+
+	t.Run("diff without base statements", func(t *testing.T) {
+		t.Parallel()
+
+		result := Analyze(Config{}, randStats(prefix, 87, 100), nil)
+
 		assert.Equal(t, 0.0, result.DiffPercentage) //nolint:testifylint //relax
 	})
 

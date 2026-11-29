@@ -24,13 +24,17 @@ func compileOverridePathRules(cfg Config) []regRule {
 		return nil
 	}
 
-	compiled := make([]regRule, len(cfg.Override))
+	compiled := make([]regRule, 0, len(cfg.Override))
 
-	for i, o := range cfg.Override {
-		compiled[i] = regRule{
+	for _, o := range cfg.Override {
+		if o.Path == "" {
+			continue
+		}
+
+		compiled = append(compiled, regRule{
 			reg:       regexp.MustCompile(o.Path),
 			threshold: o.Threshold,
-		}
+		})
 	}
 
 	return compiled

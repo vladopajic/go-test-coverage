@@ -136,6 +136,10 @@ func detectOverrides(overrides []Override) (bool, bool) {
 	hasPackageOverrides := false
 
 	for _, override := range overrides {
+		if override.Path == "" {
+			continue
+		}
+
 		if strings.HasSuffix(override.Path, ".go") || strings.HasSuffix(override.Path, ".go$") {
 			hasFileOverrides = true
 		} else {
