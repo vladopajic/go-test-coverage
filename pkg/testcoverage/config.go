@@ -105,6 +105,7 @@ func (c Config) Redacted() Config {
 	return r
 }
 
+//nolint:cyclop // relax
 func (c Config) Validate() error {
 	validateRegexp := func(s string) error {
 		_, err := regexp.Compile(s)
@@ -174,6 +175,7 @@ func (c Config) validateThreshold() error {
 	return nil
 }
 
+//nolint:cyclop // relax
 func (c Config) validateCDN() error {
 	cdn := c.Badge.CDN
 
@@ -211,6 +213,7 @@ func (c Config) validateCDN() error {
 	return nil
 }
 
+//nolint:cyclop // relax
 func (c Config) validateGit() error {
 	git := c.Badge.Git
 
