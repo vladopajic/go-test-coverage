@@ -138,6 +138,37 @@ func Test_Config_ValidateCDN_OptionalSettingDoesNotEnableBadge(t *testing.T) {
 	assert.NoError(t, cfg.Validate())
 }
 
+func Test_Config_ValidateMissingBadgeFields(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		set   func(*Config)
+		err   error
+		field string
+	}{
+		{"cdn secret", func(c *Config) { c.Badge.CDN.Key = nonEmptyStr }, ErrCDNOptionNotSet, "secret"},
+		{"cdn bucket", func(c *Config) {
+			c.Badge.CDN.Key, c.Badge.CDN.Secret, c.Badge.CDN.Region, c.Badge.CDN.FileName = nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr
+		}, ErrCDNOptionNotSet, "bucketname"},
+		{"cdn endpoint", func(c *Config) {
+			c.Badge.CDN.Key, c.Badge.CDN.Secret, c.Badge.CDN.Region, c.Badge.CDN.FileName, c.Badge.CDN.BucketName = nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr
+		}, ErrCDNOptionNotSet, "endpoint"},
+		{"git token", func(c *Config) { c.Badge.Git.Owner = nonEmptyStr }, ErrGitOptionNotSet, "token"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			cfg := newValidCfg()
+			tc.set(&cfg)
+			err := cfg.Validate()
+			assert.ErrorIs(t, err, tc.err)
+			assert.ErrorContains(t, err, "property ["+tc.field+"] should be set")
+		})
+	}
+}
+
 func Test_Config_ValidateGit(t *testing.T) {
 	t.Parallel()
 
