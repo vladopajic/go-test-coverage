@@ -85,6 +85,11 @@ func Test_Config_Validate(t *testing.T) {
 	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
 
 	cfg = newValidCfg()
+	cfg.Override = []Override{{Threshold: 100}}
+	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
+	assert.ErrorContains(t, cfg.Validate(), "override element[0]: path is empty")
+
+	cfg = newValidCfg()
 	cfg.Exclude.Paths = []string{"("}
 	assert.ErrorIs(t, cfg.Validate(), ErrRegExpNotValid)
 }
@@ -122,6 +127,48 @@ func Test_Config_ValidateCDN(t *testing.T) {
 	cfg.Badge.CDN.FileName = nonEmptyStr
 	cfg.Badge.CDN.Endpoint = nonEmptyStr
 	assert.NoError(t, cfg.Validate())
+}
+
+func Test_Config_ValidateCDN_OptionalSettingDoesNotEnableBadge(t *testing.T) {
+	t.Parallel()
+
+	cfg := newValidCfg()
+	cfg.Badge.CDN.ForcePathStyle = true
+
+	assert.NoError(t, cfg.Validate())
+}
+
+func Test_Config_ValidateMissingBadgeFields(t *testing.T) {
+	t.Parallel()
+
+	//nolint:lll // realx
+	tests := []struct {
+		name  string
+		set   func(*Config)
+		err   error
+		field string
+	}{
+		{"cdn secret", func(c *Config) { c.Badge.CDN.Key = nonEmptyStr }, ErrCDNOptionNotSet, "secret"},
+		{"cdn bucket", func(c *Config) {
+			c.Badge.CDN.Key, c.Badge.CDN.Secret, c.Badge.CDN.Region, c.Badge.CDN.FileName = nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr
+		}, ErrCDNOptionNotSet, "bucketname"},
+		{"cdn endpoint", func(c *Config) {
+			c.Badge.CDN.Key, c.Badge.CDN.Secret, c.Badge.CDN.Region, c.Badge.CDN.FileName, c.Badge.CDN.BucketName = nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr, nonEmptyStr
+		}, ErrCDNOptionNotSet, "endpoint"},
+		{"git token", func(c *Config) { c.Badge.Git.Owner = nonEmptyStr }, ErrGitOptionNotSet, "token"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			cfg := newValidCfg()
+			tc.set(&cfg)
+			err := cfg.Validate()
+			assert.ErrorIs(t, err, tc.err)
+			assert.ErrorContains(t, err, "property ["+tc.field+"] should be set")
+		})
+	}
 }
 
 func Test_Config_ValidateGit(t *testing.T) {
