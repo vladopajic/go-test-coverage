@@ -141,6 +141,7 @@ func Test_Config_ValidateCDN_OptionalSettingDoesNotEnableBadge(t *testing.T) {
 func Test_Config_ValidateMissingBadgeFields(t *testing.T) {
 	t.Parallel()
 
+	//nolint:lll // realx
 	tests := []struct {
 		name  string
 		set   func(*Config)
@@ -160,6 +161,7 @@ func Test_Config_ValidateMissingBadgeFields(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
+
 			cfg := newValidCfg()
 			tc.set(&cfg)
 			err := cfg.Validate()
