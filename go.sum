@@ -2,8 +2,8 @@ github.com/alexflint/go-arg v1.6.0 h1:wPP9TwTPO54fUVQl4nZoxbFfKCcy5E6HBCumj1XVRS
 github.com/alexflint/go-arg v1.6.0/go.mod h1:A7vTJzvjoaSTypg4biM5uYNTkJ27SkNTArtYXnlqVO8=
 github.com/alexflint/go-scalar v1.2.0 h1:WR7JPKkeNpnYIOfHRa7ivM21aWAdHD0gEWHCx+WQBRw=
 github.com/alexflint/go-scalar v1.2.0/go.mod h1:LoFvNMqS1CPrMVltza4LvnGKhaSpc3oyLEBUZVhhS2o=
-github.com/aws/aws-sdk-go-v2 v1.49.1 h1:JzGbKNAFBhJKsO0zT6XjHwOGtKpWU2WoQBA9frs/8Qg=
-github.com/aws/aws-sdk-go-v2 v1.49.1/go.mod h1:Lv3znSd2Ifs7tuw9jT40tYvtFTH72fG6nnxdDzf+RZQ=
+github.com/aws/aws-sdk-go-v2 v1.51.1 h1:o3MZY/n+xd3EEGbe2gWho624rrtmNHIVAvWd6Mw0tvU=
+github.com/aws/aws-sdk-go-v2 v1.51.1/go.mod h1:ILWYzcI7WQOf7NlSivEDCPFAwKC/hQe0p/OxP0rNDvM=
 github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.30 h1:ULfQHRKZ397PYQfjD3onMvalTt1LT/gQ10/FaCyg3Es=
 github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.7.30/go.mod h1:gwGQJrOt+9W53blBLX7OzYo0Zn+UV/tuKcz8K6IKycU=
 github.com/aws/aws-sdk-go-v2/credentials v1.21.0 h1:OViwhqeipkQzSHuO2eQDUCdLrI6r3nzGxFUyM8GqnCs=
@@ -26,8 +26,8 @@ github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.16 h1:GKg9uZFENcaQv
 github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.20.16/go.mod h1:cDIIFdJj5KFfQ4Mhq+GRxFKmCdF7+3ryQ0GdIhbh+IY=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.118.1 h1:R0Xnivzu7mXHaadWNKV356uX3dEjmIVrMMGDtSKifu0=
 github.com/aws/aws-sdk-go-v2/service/s3 v1.118.1/go.mod h1:qoe00IK5vVqQ3IwUN/99OS93RSzSRsD2WfT5jU7Q47I=
-github.com/aws/smithy-go v1.29.0 h1:Ab/tU0YZ/n8dgnbV9LOit9rB1HXhL8/yNVt4akZLasc=
-github.com/aws/smithy-go v1.29.0/go.mod h1:YE2RhdIuDbA5E5bTdciG9KrW3+TiEONeUWCqxX9i1Fc=
+github.com/aws/smithy-go v1.31.2 h1:jJrhCt04FIToGIgaGlXMXSyT1i0UZ5jYTrQ561hCm9Y=
+github.com/aws/smithy-go v1.31.2/go.mod h1:ETKfyR6YQKD5kMM7NCLBFaL1TuQ+X9hLTHdy8IM7JTg=
 github.com/cevatbarisyilmaz/ara v0.0.4 h1:SGH10hXpBJhhTlObuZzTuFn1rrdmjQImITXnZVPSodc=
 github.com/cevatbarisyilmaz/ara v0.0.4/go.mod h1:BfFOxnUd6Mj6xmcvRxHN3Sr21Z1T3U2MYkYOmoQe4Ts=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
