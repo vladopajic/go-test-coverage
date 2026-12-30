@@ -152,6 +152,10 @@ func TotalPercentageDiff(current, base []coverage.Stats) float64 {
 	currentStats := coverage.StatsCalcTotal(current)
 	baseStats := coverage.StatsCalcTotal(base)
 
+	if currentStats.Total == 0 || baseStats.Total == 0 {
+		return 0
+	}
+
 	cp := currentStats.CoveredPercentageFNR()
 	bp := baseStats.CoveredPercentageFNR()
 

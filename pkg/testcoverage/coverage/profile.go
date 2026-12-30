@@ -75,13 +75,11 @@ func mergeSameFileProfile(ap, bp *cover.Profile) (*cover.Profile, error) {
 	for i := range ap.Blocks {
 		a, b := ap.Blocks[i], bp.Blocks[i]
 
-		if b.StartLine == a.StartLine &&
-			b.StartCol == a.StartCol &&
-			b.EndLine == a.EndLine &&
-			b.EndCol == a.EndCol &&
-			b.NumStmt == a.NumStmt {
-			ap.Blocks[i].Count = max(a.Count, b.Count)
-		} else {
+		if b.StartLine != a.StartLine ||
+			b.StartCol != a.StartCol ||
+			b.EndLine != a.EndLine ||
+			b.EndCol != a.EndCol ||
+			b.NumStmt != a.NumStmt {
 			logger.L.Debug().
 				Str("a-file", ap.FileName).
 				Str("b-file", bp.FileName).
@@ -91,6 +89,10 @@ func mergeSameFileProfile(ap, bp *cover.Profile) (*cover.Profile, error) {
 
 			return nil, fmt.Errorf("inconsistent profile data [%q]", ap.FileName)
 		}
+	}
+
+	for i := range ap.Blocks {
+		ap.Blocks[i].Count = max(ap.Blocks[i].Count, bp.Blocks[i].Count)
 	}
 
 	return ap, nil

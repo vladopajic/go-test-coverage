@@ -24,18 +24,24 @@ func GitPublicURL(cfg Git) string {
 }
 
 type githubStorer struct {
-	cfg Git
+	cfg       Git
+	newClient func() (*github.Client, error)
 }
 
 func NewGithub(cfg Git) Storer {
-	return &githubStorer{cfg: cfg}
+	return &githubStorer{
+		cfg: cfg,
+		newClient: func() (*github.Client, error) {
+			return github.NewClient(github.WithAuthToken(cfg.Token))
+		},
+	}
 }
 
 //nolint:maintidx // relax
 func (s *githubStorer) Store(data []byte) (bool, error) {
 	git := s.cfg
 
-	client, err := github.NewClient(github.WithAuthToken(git.Token))
+	client, err := s.newClient()
 	if err != nil { // coverage-ignore
 		return false, fmt.Errorf("create github client: %w", err)
 	}

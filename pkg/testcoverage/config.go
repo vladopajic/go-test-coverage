@@ -6,9 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"reflect"
 	"regexp"
-	"strings"
 
 	yaml "gopkg.in/yaml.v3"
 
@@ -107,6 +105,7 @@ func (c Config) Redacted() Config {
 	return r
 }
 
+//nolint:cyclop // relax
 func (c Config) Validate() error {
 	validateRegexp := func(s string) error {
 		_, err := regexp.Compile(s)
@@ -130,6 +129,10 @@ func (c Config) Validate() error {
 	for i, o := range c.Override {
 		if !inRange(o.Threshold) {
 			return fmt.Errorf("override element[%d] %w", i, ErrThresholdNotInRange)
+		}
+
+		if o.Path == "" {
+			return fmt.Errorf("%w for override element[%d]: path is empty", ErrRegExpNotValid, i)
 		}
 
 		if err := validateRegexp(o.Path); err != nil {
@@ -172,40 +175,72 @@ func (c Config) validateThreshold() error {
 	return nil
 }
 
+//nolint:cyclop // relax
 func (c Config) validateCDN() error {
-	// when cdn config is empty, cdn feature is disabled and there is no need to validate
-	if reflect.DeepEqual(c.Badge.CDN, badgestorer.CDN{}) {
+	cdn := c.Badge.CDN
+
+	// A CDN badge is enabled by supplying at least one of its required settings.
+	// ForcePathStyle is an optional S3 client setting and does not enable the feature.
+	if cdn.Key == "" && cdn.Secret == "" && cdn.Region == "" &&
+		cdn.FileName == "" && cdn.BucketName == "" && cdn.Endpoint == "" {
 		return nil
 	}
 
-	return hasNonEmptyFields(c.Badge.CDN)
+	if cdn.Key == "" {
+		return errors.New("property [key] should be set")
+	}
+
+	if cdn.Secret == "" {
+		return errors.New("property [secret] should be set")
+	}
+
+	if cdn.Region == "" {
+		return errors.New("property [region] should be set")
+	}
+
+	if cdn.FileName == "" {
+		return errors.New("property [filename] should be set")
+	}
+
+	if cdn.BucketName == "" {
+		return errors.New("property [bucketname] should be set")
+	}
+
+	if cdn.Endpoint == "" {
+		return errors.New("property [endpoint] should be set")
+	}
+
+	return nil
 }
 
+//nolint:cyclop // relax
 func (c Config) validateGit() error {
-	// when git config is empty, git feature is disabled and there is no need to validate
-	if reflect.DeepEqual(c.Badge.Git, badgestorer.Git{}) {
+	git := c.Badge.Git
+
+	// A Git badge is enabled by supplying at least one of its required settings.
+	if git.Token == "" && git.Owner == "" && git.Repository == "" &&
+		git.Branch == "" && git.FileName == "" {
 		return nil
 	}
 
-	return hasNonEmptyFields(c.Badge.Git)
-}
+	if git.Token == "" {
+		return errors.New("property [token] should be set")
+	}
 
-func hasNonEmptyFields(obj any) error {
-	v := reflect.ValueOf(obj)
-	for i := range v.NumField() {
-		f := v.Field(i)
+	if git.Owner == "" {
+		return errors.New("property [owner] should be set")
+	}
 
-		if !f.IsZero() { // field is set
-			continue
-		}
+	if git.Repository == "" {
+		return errors.New("property [repository] should be set")
+	}
 
-		if f.Type().Kind() == reflect.Bool { // boolean fields are always set
-			continue
-		}
+	if git.Branch == "" {
+		return errors.New("property [branch] should be set")
+	}
 
-		name := strings.ToLower(v.Type().Field(i).Name)
-
-		return fmt.Errorf("property [%v] should be set", name)
+	if git.FileName == "" {
+		return errors.New("property [filename] should be set")
 	}
 
 	return nil
